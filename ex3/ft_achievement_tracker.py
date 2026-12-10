@@ -30,16 +30,14 @@ class Player:
     def get_achievements(self) -> set[str]:
         return self._achievements
 
-    def add_achievement(self, achievement: str) -> None:
-        self._achievements.add(achievement)
-
     def show(self) -> None:
         print(f"Player {self._name}: {self._achievements}")
 
 
 def gen_player_achievements() -> set[str]:
-    count = random.randint(len(ACHIEVEMENTS) // 3, len(ACHIEVEMENTS) * 2 // 3)
-    return set(random.sample(ACHIEVEMENTS, count))
+    count = random.randint(1, len(ACHIEVEMENTS))
+    choose = random.sample(ACHIEVEMENTS, count)
+    return set(choose)
 
 
 def test_players_achievements() -> None:
@@ -49,30 +47,34 @@ def test_players_achievements() -> None:
         Player("Alice", gen_player_achievements()),
         Player("Bob", gen_player_achievements()),
         Player("Charlie", gen_player_achievements()),
-        Player("Dylan", gen_player_achievements()),
+        Player("Dylan", gen_player_achievements())
     ]
+
     for player in players:
         player.show()
 
+    all_achievements: list[str] = []
     for player in players:
-        all_sets = [player.get_achievements()]
-    all_distinct: set[str] = set().union(*all_sets)
-    print(f"All distinct achievements: {all_distinct}")
+        all_achievements.extend(player.get_achievements())
 
-    common: set[str] = set.intersection(*all_sets)
-    print(f"Common achievements: {common}")
+    distinct: set[str] = set().union(all_achievements)
+    print(f"All distinct achievements: {distinct}\n")
+
+    common: set[str] = set().intersection(all_achievements)
+    print(f"Common achievements: {common}\n")
 
     for player in players:
         own = player.get_achievements()
-        for s in all_sets:
-            if s is not own:
-                others = set().union(*s)
+        others: set[str] = set()
+        for achievement in all_achievements:
+            if achievement != own:
+                others = others.union(achievement)
         only = own.difference(others)
         print(f"Only {player.get_name()} has: {only}")
 
-    all_achievements = set(ACHIEVEMENTS)
+    achievements = set(ACHIEVEMENTS)
     for player in players:
-        missing = all_achievements.difference(player.get_achievements())
+        missing = achievements.difference(player.get_achievements())
         print(f"{player.get_name()} is missing: {missing}")
 
 
